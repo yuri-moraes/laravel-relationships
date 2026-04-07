@@ -3,7 +3,8 @@
 use App\Models\{
     User,
     Course,
-    Permission
+    Permission,
+    Image
 };
 use Illuminate\Support\Facades\Route;
 
@@ -54,4 +55,41 @@ Route::get('/many-to-many', function () {
     $user->refresh();
 
     dd($user->permissions);
+});
+
+Route::get('/many-to-many-pivot', function () {
+    $user = User::with('permissions')->find(1);
+    $user->permissions()->attach([
+        1 => ['active' => false],
+        3 => ['active' => true],
+    ]);
+
+    $user->refresh();
+
+    echo "<b>{$user->name}</b><br>";
+
+    foreach ($user->permissions as $permission) {
+        echo "{$permission->name} - {$permission->pivot->active} - {$permission->pivot->created_at} <br>";
+    }
+});
+
+Route::get('/one-to-one-polymorphic', function () {
+    $user = User::first();
+
+    $user->image()->save(
+        new Image(['path' => 'path/to/image.jpg'])
+    );
+
+    dd($user->image->path);
+});
+
+Route::get('/one-to-many-polymorphic', function () {
+    $course = Course::first();
+
+    $course->comments()->create([
+        'subject' => 'Comentário 1',
+        'content' => 'Conteúdo do comentário 1',
+    ]);
+
+    dd($course->comments);
 });
