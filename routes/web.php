@@ -93,3 +93,14 @@ Route::get('/one-to-many-polymorphic', function () {
 
     dd($course->comments);
 });
+
+Route::get('/many-to-many-polymorphic', function () {
+    $course = Course::first();
+
+    $course->tags()->create([
+        'name' => 'Laravel',
+        'color' => 'red',
+    ]);
+
+    dd($course->tags);
+});
